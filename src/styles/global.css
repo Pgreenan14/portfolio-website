@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* ============================================================================
+   SysAdmin Workbench — Blue Edition
+   Defaults to Deep Midnight Navy Dark Mode; toggles cleanly to Cool Steel Light
+   ============================================================================ */
+
+:root,
+[data-theme="dark"] {
+  --bg: #0A192F;
+  --nav-bg: #0D213D;
+  --surface: #112240;
+  --surface-alt: #172E54;
+  --border: #233C63;
+  --border-strong: #325587;
+  --text: #E6F1FF;
+  --muted: #94B0D1;
+  --accent: #38BDF8;
+  --accent-hover: #7DD3FC;
+  --accent-soft-bg: #17345E;
+  --accent-soft-text: #7DD3FC;
+  --btn-primary-bg: #2563EB;
+  --btn-primary-hover: #1D4ED8;
+  --btn-primary-text: #FFFFFF;
+  --status-bg: #0B3B36;
+  --status-text: #6EE7B7;
+  --status-dot: #10B981;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #F0F5FA;
+  --nav-bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-alt: #E6EFF8;
+  --border: #C8D9EC;
+  --border-strong: #9BB8DA;
+  --text: #0B1F3A;
+  --muted: #476182;
+  --accent: #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-soft-bg: #DBEAFE;
+  --accent-soft-text: #1E40AF;
+  --btn-primary-bg: #1D4ED8;
+  --btn-primary-hover: #1E40AF;
+  --btn-primary-text: #FFFFFF;
+  --status-bg: #DCFCE7;
+  --status-text: #166534;
+  --status-dot: #16A34A;
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-mono-ui {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Surface & border utility helpers */
+.wb-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wb-card-hover:hover {
+  border-color: var(--border-strong);
+}
+
+.wb-btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  transition: background-color 0.15s ease;
+}
+
+.wb-btn-primary:hover {
+  background-color: var(--btn-primary-hover);
+}
+
+.wb-btn-secondary {
+  background-color: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wb-btn-secondary:hover {
+  border-color: var(--border-strong);
+}
+
+.wb-badge {
+  background-color: var(--accent-soft-bg);
+  color: var(--accent-soft-text);
+}
+
+/* Blog Markdown Prose Theme Sync */
+.wb-prose {
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-lead: var(--muted);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--text);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--accent);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--text);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--accent-soft-text);
+  --tw-prose-pre-code: #E6F1FF;
+  --tw-prose-pre-bg: #081426;
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+.wb-prose :where(code):not(:where(pre *)) {
+  background-color: var(--accent-soft-bg);
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-weight: 500;
+}
+
+.wb-prose :where(code):not(:where(pre *))::before,
+.wb-prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+
+.wb-prose pre {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}

@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://patrickgreenan.com';
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  url: `${siteOrigin}/blog/${post.id}`,
+  keywords: post.data.tags.join(', '),
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: `${siteOrigin}/`,
+  },
+};
+---
+
+<Layout
+  title={`${post.data.title} — ${SITE.name}`}
+  description={post.data.description}
+  ogType="article"
+  jsonLd={articleSchema}
+>
+  <article class="max-w-3xl mx-auto space-y-8">
+    <div class="space-y-4">
+      <a href="/blog" class="font-mono-ui text-xs hover:underline inline-block" style="color: var(--accent);">
+        ← Back to all posts
+      </a>
+
+      <header class="space-y-3 pb-6" style="border-bottom: 1px solid var(--border);">
+        <div class="font-mono-ui text-xs" style="color: var(--accent);">
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold leading-tight">{post.data.title}</h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color: var(--muted);">
+          {post.data.description}
+        </p>
+        {post.data.tags.length > 0 && (
+          <div class="flex flex-wrap gap-1.5 pt-1 font-mono-ui">
+            {post.data.tags.map((tag) => (
+              <span class="wb-badge text-xs px-2 py-0.5 rounded">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </header>
+    </div>
+
+    <div class="prose wb-prose max-w-none">
+      <Content />
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,175 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+const currentPath = Astro.url.pathname;
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://patrickgreenan.com';
+const canonicalUrl = new URL(currentPath, `${siteOrigin}/`).toString();
+const ogImageUrl = new URL(SITE.avatarPath, `${siteOrigin}/`).toString();
+
+const navLinks = [
+  { href: '/', label: '01.overview' },
+  { href: '/resume', label: '02.resume' },
+  { href: '/blog', label: '03.blog' },
+];
+
+function isActive(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <!-- OpenGraph & Social Preview Metadata -->
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
+    <!-- Prevent light/dark flash: defaults to dark mode unless user previously chose light -->
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col antialiased">
+    <!-- Top Navigation -->
+    <header
+      class="sticky top-0 z-40 backdrop-blur-md"
+      style="background-color: color-mix(in srgb, var(--nav-bg) 92%, transparent); border-bottom: 1px solid var(--border);"
+    >
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <a
+            href="/"
+            class="font-mono-ui text-sm sm:text-base font-bold tracking-tight hover:opacity-90 transition-opacity"
+            style="color: var(--accent);"
+          >
+            {SITE.handle}
+          </a>
+          <span
+            class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full"
+            style="background-color: var(--status-bg); color: var(--status-text);"
+          >
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--status-dot);"></span>
+            {SITE.location}
+          </span>
+        </div>
+
+        <nav class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-mono-ui" aria-label="Main navigation">
+          {navLinks.map((item) => (
+            <a
+              href={item.href}
+              class="transition-colors hover:opacity-100"
+              style={`color: ${isActive(item.href) ? 'var(--text)' : 'var(--muted)'}; font-weight: ${isActive(item.href) ? '600' : '400'};`}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle light and dark theme"
+            class="wb-btn-secondary px-2.5 py-1 rounded-md text-xs cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <span id="theme-toggle-icon" aria-hidden="true">☀</span>
+            <span id="theme-toggle-label">Light</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer style="border-top: 1px solid var(--border); color: var(--muted);" class="mt-12">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div>
+          © {new Date().getFullYear()} {SITE.name} · {SITE.location}
+        </div>
+        <div class="flex items-center gap-5 font-mono-ui">
+          <a href={SITE.links.email} class="hover:underline" style="color: var(--accent);">Email</a>
+          {SITE.links.linkedin && (
+            <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--accent);">LinkedIn</a>
+          )}
+          {SITE.links.github && (
+            <a href={SITE.links.github} target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--accent);">GitHub</a>
+          )}
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const btn = document.getElementById('theme-toggle');
+        const icon = document.getElementById('theme-toggle-icon');
+        const label = document.getElementById('theme-toggle-label');
+
+        function syncButton(theme) {
+          if (!icon || !label) return;
+          if (theme === 'dark') {
+            icon.textContent = '☀';
+            label.textContent = 'Light';
+          } else {
+            icon.textContent = '☾';
+            label.textContent = 'Dark';
+          }
+        }
+
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        syncButton(current);
+
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const active = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = active === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            syncButton(next);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
